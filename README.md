@@ -4,7 +4,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 <img src="gorseller/logo.png" alt="dBrain logosu" height="120">
 
-# FSS Radom Projesi
+# dBrain
 
 **Makine Öğrenmesi Tabanlı Vekil Modellerle Optimize Edilmiş Frekans Seçici Yüzey Birim Hücre Tasarımı**
 
@@ -23,15 +23,15 @@ Hangi frekansın geçeceğini birim hücrenin şekli, boyutları ve malzemesi be
 **Amacımız bu süreci hızlandırmak.** Bunun için:
 
 1. Çok sayıda birim hücreyi otomatik olarak simüle edip bir veri kümesi oluşturuyoruz.
-2. Bu veriyle, simülasyonun sonucunu tahmin eden bir makine öğrenmesi modeli eğiteceğiz. Simülasyonun yerine geçtiği için buna **vekil model** denir.
-3. Bir optimizasyon algoritması, vekil modeli kullanarak en uygun boyutları arayacak.
-4. Bulunan tasarımı önce simülasyonla, sonra üretip ölçerek doğrulayacağız.
+2. Bu veriyle, simülasyonun sonucunu tahmin eden makine öğrenmesi modelleri eğitiyoruz. Simülasyonun yerine geçtiği için buna **vekil model** denir.
+3. Bir optimizasyon algoritması, vekil modeli kullanarak en uygun boyutları arıyor.
+4. Bulunan tasarımları önce simülasyonla doğruluyoruz. Seçilen bir tasarımı daha sonra üretip ölçeceğiz.
 
-Proje sonunda kullanıcı geçirmek istediği frekans bandını ve iletim seviyesini girecek, araç da uygun birim hücre boyutlarını ve beklenen frekans yanıtını gösterecek.
+Proje sonunda kullanıcı X bandı (8–12 GHz) içinden bir hedef frekans girecek, araç da uygun birim hücre boyutlarını ve beklenen frekans yanıtını gösterecek.
 
 ### Hedeflediğimiz Frekans Yanıtı
 
-Amacımız, X bandının tamamında (8–12 GHz) sinyali en az kayıpla geçiren, bu bandın dışında ise zayıflatan en uygun birim hücre tasarımını bulmak.
+Amacımız, X bandında (8–12 GHz) istenen frekansı en az kayıpla geçiren ve bu özelliği olabildiğince geniş bir bantta koruyan birim hücre tasarımını bulmak.
 
 <div align="center">
 <img src="gorseller/hedef_grafik.png" alt="Hedeflenen S11 ve S21 grafiği" width="650">
@@ -39,8 +39,24 @@ Amacımız, X bandının tamamında (8–12 GHz) sinyali en az kayıpla geçiren
 <em>Hedeflenen frekans yanıtı</em>
 </div>
 
-- **8–12 GHz:** S21 > −1 dB. Sinyalin en az %79'u bandın her noktasında geçmeli.
-- **7 GHz altı ve 13 GHz üstü:** S21 < −10 dB. Sinyalin en fazla %10'u geçmeli.
+**Bu aşamadaki hedef:** Kullanıcının seçtiği frekansta iki şart birlikte sağlanmalı.
+
+- **S21 > −1 dB:** Gücün en az %79'u karşıya geçmeli.
+- **S11 < −10 dB:** Gücün en fazla %10'u geri yansımalı.
+
+**Sonraki aşama:** 7 GHz altında ve 13 GHz üstünde S21 < −10 dB, yani bant dışındaki sinyalin zayıflatılması.
+
+## Son Durum
+
+PSO'nun 8, 9, 10, 11 ve 12 GHz için önerdiği 5 tasarım CST'de çözüldü. **5'i de hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını sağladı.**
+
+<div align="center">
+<img src="elektrik/dogrulama/pso_cst_grafik.png" alt="Beş PSO tasarımında YSA tahmini ile CST sonucunun karşılaştırması" width="900">
+<br>
+<em>PSO tasarımları: YSA tahmini ve CST sonucu</em>
+</div>
+
+Doğrulama simülasyonla yapıldı, üretim ve ölçüm henüz yok. Sayısal sonuçlar aşağıdaki **Kare Yarık** bölümünde.
 
 ## Ekip
 
@@ -64,8 +80,6 @@ Amacımız, X bandının tamamında (8–12 GHz) sinyali en az kayıpla geçiren
 <div align="center">
 <img src="gorseller/gantt_semasi.png" alt="Ayrıntılı Gantt şeması: 39 görev" width="900">
 </div>
-
-</details>
 
 </details>
 
@@ -138,33 +152,26 @@ flowchart TD
 Birim hücrenin frekans yanıtı eşdeğer devre yaklaşımıyla incelenir. Metal desen bobin ve kondansatör gibi davranır; ikisi birlikte rezonans frekansını, yani sinyalin en iyi geçtiği frekansı belirler. Bu analiz, hangi boyutun sonucu nasıl etkilediğini anlamamızı sağlar.
 
 ### 2. CST modeli
-İlk modelimiz **kare yarık** birim hücredir: bakır yüzeyde kare çerçeve biçiminde bir boşluk bulunur. Bu yapı bant geçirendir. En az bir hücre türü daha eklenecek.
+Birim hücreler CST Studio Suite'te parametrik olarak modellenir. Yani boyutlar değiştirildiğinde geometri kendiliğinden güncellenir. İki hücre türü üzerinde çalışıyoruz:
 
-| Özellik | Değer |
+| Birim hücre | Durum |
 |---|---|
-| Alt tabaka | FR-4, εr = 4,4, tan δ = 0,02, kalınlık 1,6 mm |
-| İletken | Bakır, 0,035 mm |
-| Katman sayısı | Tek katman |
-| Simülasyon aralığı | 2–18 GHz, dik geliş |
+| Kare yarık | Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı |
+| Kudüs haçı | Hazırlık aşamasında |
 
-| Değişken | Anlamı |
-|---|---|
-| `p` | Birim hücrenin kenar uzunluğu (periyot) |
-| `a` | Kare yarığın dış kenar uzunluğu |
-| `w` | Yarığın genişliği |
+Boyutlar, görseller ve sonuçlar aşağıdaki **Kare Yarık** ve **Kudüs Haçı** bölümlerindedir.
 
 ### 3. Tasarım hedefi
 
-| Bölge | Hedef |
-|---|---|
-| 8–12 GHz (X bandı) | S21 > −1 dB, sinyal geçsin |
-| 7 GHz altı ve 13 GHz üstü | S21 < −10 dB, sinyal geçmesin |
+| Aşama | Bölge | Hedef |
+|---|---|---|
+| Şimdi | 8–12 GHz içinde seçilen frekans | S11 < −10 dB ve S21 > −1 dB, bu şartları sağlayan bant olabildiğince geniş |
+| Sonra | 7 GHz altı ve 13 GHz üstü | S21 < −10 dB, sinyal geçmesin |
 
 ### 4. Doğrulama, üretim ve ölçüm
-Optimizasyonun önerdiği tasarımlar CST'de yeniden çözülür. Seçilen tasarım düşük kayıplı bir alt tabaka üzerinde üretilir ve yankısız odada serbest uzay yöntemiyle ölçülür. Son olarak ölçüm, simülasyon ve model tahmini karşılaştırılır.
+Optimizasyonun önerdiği 5 tasarım CST'de yeniden çözüldü ve 5'i de hedefi sağladı. Sonuç dosyaları [`elektrik/dogrulama/`](elektrik/dogrulama/) klasöründedir.
 
-<!-- GÖRSEL: CST birim hücre ekran görüntüsü -->
-<!-- ![CST birim hücre modeli](gorseller/cst_birim_hucre.png) -->
+Sonraki adımda seçilen tasarım düşük kayıplı bir alt tabaka üzerinde üretilir ve yankısız odada serbest uzay yöntemiyle ölçülür. Son olarak ölçüm, simülasyon ve model tahmini karşılaştırılır.
 
 <!-- GÖRSEL: CST S11/S21 grafiği -->
 <!-- ![S11 ve S21 grafiği](gorseller/cst_s_parametreleri.png) -->
@@ -192,12 +199,18 @@ Her örnek için şu adımlar otomatik yapılır:
 
 Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerden devam eder.
 
+<div align="center">
+<img src="bilgisayar/otomasyon/matlab_pso_dogrulama.png" alt="MATLAB'da PSO tasarımlarını CST'de doğrulayan betik ve sonuç tablosu" width="900">
+<br>
+<em>PSO tasarımlarını CST'de doğrulayan MATLAB betiği ve sonuçları</em>
+</div>
+
 ### 2. Vekil model
-**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** Başlangıç aşamasında
+**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** Üç model eğitildi ve karşılaştırıldı
 
 - **Girdi:** Birim hücrenin boyutları. İleride malzeme özellikleri de eklenecek.
 - **Çıktı:** Frekansa göre S11 ve S21 eğrileri.
-- **Denenecek modeller:** Gauss süreç regresyonu (GPR), yapay sinir ağı (YSA) ve rastgele orman.
+- **Denenen modeller:** Yapay sinir ağı (YSA), Gauss süreç regresyonu (GPR) ve rastgele orman.
 
 | Ölçüt | Ne söyler? |
 |---|---|
@@ -206,15 +219,14 @@ Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerde
 | R² | Model verideki değişimi ne kadar açıklıyor? 1'e yakın olması istenir. |
 | Tahmin süresi | Model ne kadar hızlı cevap veriyor? |
 
+Karşılaştırma sonuçları **Kare Yarık** bölümündedir.
+
 ### 3. Tasarım arayüzü
 **Sorumlu:** Zuhal Güler · **Durum:** Planlandı
 
-- **Kullanıcı girer:** hücre türü, geçirilecek frekans bandı, istenen iletim seviyesi.
+- **Kullanıcı girer:** hücre türü ve 8–12 GHz içinden hedef frekans.
 - **Araç gösterir:** önerilen boyutlar ve tahmini S-parametresi grafiği.
 - **CST'ye aktarma:** Önerilen tasarımı doğrulama için CST'ye gönderen modülü Fatma Çelik geliştirecek.
-
-<!-- GÖRSEL: MATLAB otomasyon çıktısı -->
-<!-- ![Otomasyon çıktısı](gorseller/matlab_otomasyon.png) -->
 
 <!-- GÖRSEL: Vekil model tahmini ile CST sonucunun karşılaştırması -->
 <!-- ![Model tahmini ve CST](gorseller/model_tahmini.png) -->
@@ -235,7 +247,7 @@ Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerde
 ### 1. Deney tasarımı
 Bütün boyut kombinasyonlarını simüle etmek mümkün değildir. Latin hiperküp örnekleme her değişkenin aralığını eşit parçalara böler ve her parçadan örnek alır. Böylece örnekler tek bir bölgede toplanmaz.
 
-| Örneklenen büyüklük | Pilot aralık (mm) |
+| Örneklenen büyüklük | Kare yarık için pilot aralık (mm) |
 |---|---|
 | `a − w` | 3,8–6,2 |
 | `w` | 0,2–1,8 |
@@ -266,8 +278,38 @@ Zaman planı, risk yönetimi, üretim maliyeti ve tedarik analizi bu bölümde y
 </details>
 
 <details>
-<summary><b>🧪 Pilot Veri ve İlk Sonuçlar</b></summary>
+<summary><b>🔲 Kare Yarık: Model, Veri ve Sonuçlar</b></summary>
 <br>
+
+**Durum:** Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı.
+
+### 1. Birim hücre
+Bakır yüzeyde kare çerçeve biçiminde bir boşluk bulunur. Bu yapı bant geçirendir.
+
+| Özellik | Değer |
+|---|---|
+| Alt tabaka | FR-4, εr = 4,4, tan δ = 0,02, kalınlık 1,6 mm |
+| İletken | Bakır, 0,035 mm |
+| Katman sayısı | Tek katman |
+| Simülasyon aralığı | 2–18 GHz, dik geliş |
+
+| Değişken | Anlamı |
+|---|---|
+| `p` | Birim hücrenin kenar uzunluğu (periyot) |
+| `a` | Kare yarığın dış kenar uzunluğu |
+| `w` | Yarığın genişliği |
+
+Görsellerde sarı bölge bakırı, mavi bölge alt tabakayı gösterir. Boyutlar temsilidir.
+
+<div align="center">
+<img src="elektrik/cst_modelleri/kare_yarik_on.png" alt="Kare yarık birim hücrenin CST'de önden görünümü" height="260">
+&nbsp;&nbsp;
+<img src="elektrik/cst_modelleri/kare_yarik_3b.png" alt="Kare yarık birim hücrenin CST'de üç boyutlu görünümü" height="260">
+<br>
+<em>Kare yarık birim hücre: önden ve üç boyutlu görünüm (CST)</em>
+</div>
+
+### 2. Pilot veri
 
 | Pilot koşu | Sonuç |
 |---|---|
@@ -277,12 +319,89 @@ Zaman planı, risk yönetimi, üretim maliyeti ve tedarik analizi bu bölümde y
 | Toplam çözüm süresi | Yaklaşık 9,7 saat |
 | Tepe frekansı aralığı | 6,30–13,28 GHz |
 
-Kaydedilen 241 tasarım arasında 8–12 GHz bandındaki en iyi sonuç: p = 6,90 mm, a = 6,56 mm, w = 1,78 mm. Bu tasarımda S21 bandın en kötü noktasında −0,97 dB.
+Kaydedilen 241 tasarım arasında 8–12 GHz bandının tamamında S21'i en yüksek tutan tasarım: p = 6,90 mm, a = 6,56 mm, w = 1,78 mm. Bu tasarımda S21 bandın en kötü noktasında −0,97 dB.
 
-**Şu anki sınır:** 241 tasarımın hiçbiri, 7 GHz altında ve 13 GHz üstünde S21 < −10 dB şartını birlikte sağlamıyor.
+**Şu anki sınır:** 241 tasarımın hiçbiri, 7 GHz altında ve 13 GHz üstünde S21 < −10 dB şartını birlikte sağlamıyor. Bant dışı zayıflatma sonraki aşamada ele alınacak.
 
 <!-- GÖRSEL: En iyi pilot tasarımın S21 eğrisi -->
 <!-- ![En iyi pilot tasarım](gorseller/pilot_en_iyi_s21.png) -->
+
+### 3. Vekil model sonuçları
+
+Modellerin eğitimde görmediği 50 test tasarımında, 8–12 GHz aralığındaki ortalama hata (MAE):
+
+| Model | S11 (dB) | S21 (dB) |
+|---|---|---|
+| **YSA** | **0,052** | **0,020** |
+| GPR | 0,087 | 0,021 |
+| Rastgele orman | 1,460 | 0,404 |
+
+En düşük hatayı YSA verdi.
+
+### 4. PSO tasarımlarının CST doğrulaması
+
+| Hedef (GHz) | p / a / w (mm) | YSA S11 (dB) | CST S11 (dB) | YSA S21 (dB) | CST S21 (dB) | Şartları sağlayan bant (GHz) |
+|---|---|---|---|---|---|---|
+| 8 | 7,65 / 7,45 / 1,80 | −16,82 | −16,95 | −0,24 | −0,24 | 8,00–9,52 |
+| 9 | 7,00 / 6,80 / 1,80 | −14,79 | −14,88 | −0,28 | −0,30 | 8,00–10,72 |
+| 10 | 6,61 / 6,41 / 1,80 | −13,49 | −13,46 | −0,34 | −0,35 | 8,24–11,34 |
+| 11 | 6,24 / 6,04 / 1,80 | −12,09 | −11,93 | −0,46 | −0,44 | 8,94–11,92 |
+| 12 | 5,94 / 5,74 / 1,79 | −10,51 | −10,48 | −0,57 | −0,56 | 9,55–12,00 |
+
+- **Tahmin başarısı:** Hedef frekansta YSA ile CST arasındaki S11 farkı ortalama 0,09, en fazla 0,16 dB.
+- **En geniş bant:** 10 GHz tasarımında, 3,1 GHz.
+- **En az pay:** 12 GHz tasarımında. S11 = −10,48 dB ile sınıra çok yakın.
+
+Bant yalnızca 8–12 GHz içinde değerlendirildi. Dosyalar: [sonuç tablosu](elektrik/dogrulama/pso_cst_sonuc.csv) · [S11 ve S21 eğrileri](elektrik/dogrulama/pso_cst_egriler.csv)
+
+</details>
+
+<details>
+<summary><b>✚ Kudüs Haçı: Model ve Hazırlık</b></summary>
+<br>
+
+**Durum:** Hazırlık aşamasında. Henüz veri kümesi, vekil model veya PSO sonucu yok.
+
+### 1. Birim hücre
+Bakır yüzeyde, kollarının ucunda birer başlık bulunan haç biçiminde bir boşluk vardır.
+
+| Değişken | Anlamı |
+|---|---|
+| `p` | Birim hücrenin kenar uzunluğu (periyot) |
+| `L` | Haçın bir uçtan diğer uca uzunluğu |
+| `Lc` | Kol ucundaki başlığın uzunluğu |
+| `w` | Yarığın genişliği |
+
+<div align="center">
+<img src="elektrik/cst_modelleri/kudus_haci_on.png" alt="Kudüs haçı birim hücrenin CST'de önden görünümü" height="260">
+&nbsp;&nbsp;
+<img src="elektrik/cst_modelleri/kudus_haci_3b.png" alt="Kudüs haçı birim hücrenin CST'de üç boyutlu görünümü" height="260">
+<br>
+<em>Kudüs haçı birim hücre: ön çalışma modeli, henüz X bandına uyarlanmadı (CST)</em>
+</div>
+
+### 2. Ön çalışma
+
+| Özellik | Değer |
+|---|---|
+| Boyutlar | p = 17,86, L = 16, Lc = 8, w = 0,8 mm |
+| Alt tabaka | FR-4, kalınlık 3,17 mm |
+| Yarık | Alt tabakanın iki yüzünde |
+| −3 dB geçirme bandı (CST) | 3,17–3,91 GHz |
+
+Bu model X bandının (8–12 GHz) altında çalışır. Sıradaki iş, hücreyi X bandına uyarlamaktır.
+
+### 3. İş adımları
+
+| Adım | Durum |
+|---|---|
+| Ön çalışma modeli | Tamamlandı |
+| X bandı için parametrik model | Hazırlanıyor |
+| Veri kümesi (MATLAB–CST) | Bekliyor |
+| Vekil model eğitimi | Bekliyor |
+| PSO ve CST doğrulaması | Bekliyor |
+
+<!-- Kudüs haçı sonuçları geldikçe Kare Yarık bölümündeki başlıklarla aynı düzende buraya eklenecek -->
 
 </details>
 
