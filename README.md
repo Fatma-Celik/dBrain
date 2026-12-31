@@ -58,6 +58,8 @@ PSO'nun 8, 9, 10, 11 ve 12 GHz için önerdiği 5 tasarım CST'de çözüldü. *
 
 Doğrulama simülasyonla yapıldı, üretim ve ölçüm henüz yok. Sayısal sonuçlar aşağıdaki **Kare Yarık** bölümünde.
 
+İkinci hücre türü olan **Kudüs haçı** için 300 tasarımlık CST veri kümesi de tamamlandı. Sıradaki iş, bu veriyle vekil modeli eğitmek.
+
 ## Ekip
 
 | Ad | Bölüm | Projedeki alanı | Bağlantı |
@@ -157,7 +159,7 @@ Birim hücreler CST Studio Suite'te parametrik olarak modellenir. Yani boyutlar 
 | Birim hücre | Durum |
 |---|---|
 | Kare yarık | Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı |
-| Kudüs haçı | Hazırlık aşamasında |
+| Kudüs haçı | Veri kümesi tamamlandı, vekil model sırada |
 
 Boyutlar, görseller ve sonuçlar aşağıdaki **Kare Yarık** ve **Kudüs Haçı** bölümlerindedir.
 
@@ -191,7 +193,7 @@ Sonraki adımda seçilen tasarım düşük kayıplı bir alt tabaka üzerinde ü
 
 Her örnek için şu adımlar otomatik yapılır:
 
-1. `p`, `a` ve `w` değerleri CST modeline yazılır.
+1. Boyutlar CST modeline yazılır (kare yarıkta `p`, `a`, `w`; Kudüs haçında `p`, `L`, `Lc`, `w`).
 2. Geometrinin doğru oluştuğu kontrol edilir.
 3. Simülasyon çalıştırılır.
 4. S11 ve S21 sonuçları okunur.
@@ -206,7 +208,7 @@ Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerde
 </div>
 
 ### 2. Vekil model
-**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** Üç model eğitildi ve karşılaştırıldı
+**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** Kare yarık için üç model eğitildi ve karşılaştırıldı, Kudüs haçı sırada
 
 - **Girdi:** Birim hücrenin boyutları. İleride malzeme özellikleri de eklenecek.
 - **Çıktı:** Frekansa göre S11 ve S21 eğrileri.
@@ -253,10 +255,19 @@ Bütün boyut kombinasyonlarını simüle etmek mümkün değildir. Latin hiperk
 | `w` | 0,2–1,8 |
 | `p − a` | 0,2–1,2 |
 
-Pilot planda 200 eğitim ve 50 bağımsız test örneği vardır.
+Kare yarık planında 200 eğitim ve 50 bağımsız test örneği vardır.
+
+| Örneklenen büyüklük | Kudüs haçı için aralık |
+|---|---|
+| Hedef tepe frekansı | 7–13 GHz (`L` bundan hesaplanır) |
+| `Lc / L` | 0,3–0,7 |
+| `w` | 0,2–1,4 mm |
+| `p − L` | 0,2–1,2 mm |
+
+Kudüs haçında bir değişken daha olduğu için örnek sayısı artırıldı: 240 eğitim ve 60 bağımsız test.
 
 ### 2. Amaç fonksiyonu
-Amaç fonksiyonu, bir tasarımın hedefe ne kadar yakın olduğunu tek bir sayıyla gösterir. Geçirme bandında sinyal fazla zayıflarsa veya bant dışında yeterince zayıflamazsa tasarıma ceza puanı eklenir. En düşük puanlı tasarım en iyisidir.
+Amaç fonksiyonu, bir tasarımın hedefe ne kadar yakın olduğunu tek bir sayıyla gösterir. Hedef frekansta üç şeye birlikte bakar: kaybın az olması (S21), yansımanın az olması (S11) ve iki şartı sağlayan bandın geniş olması. S11 veya S21 şartı sağlanmazsa tasarıma ceza puanı eklenir. En düşük puanlı tasarım en iyisidir.
 
 ### 3. Optimizasyon
 Ana yöntem **parçacık sürüsü optimizasyonudur (PSO)**. Çok sayıda aday tasarım aynı anda arama yapar; her aday kendi en iyi sonucuna ve grubun en iyi sonucuna bakarak ilerler.
@@ -332,9 +343,9 @@ Modellerin eğitimde görmediği 50 test tasarımında, 8–12 GHz aralığında
 
 | Model | S11 (dB) | S21 (dB) |
 |---|---|---|
-| **YSA** | **0,052** | **0,020** |
+| **YSA** | **0,054** | **0,020** |
 | GPR | 0,087 | 0,021 |
-| Rastgele orman | 1,460 | 0,404 |
+| Rastgele orman | 1,461 | 0,403 |
 
 En düşük hatayı YSA verdi.
 
@@ -357,10 +368,10 @@ Bant yalnızca 8–12 GHz içinde değerlendirildi. Dosyalar: [sonuç tablosu](e
 </details>
 
 <details>
-<summary><b>✚ Kudüs Haçı: Model ve Hazırlık</b></summary>
+<summary><b>✚ Kudüs Haçı: Model ve Veri</b></summary>
 <br>
 
-**Durum:** Hazırlık aşamasında. Henüz veri kümesi, vekil model veya PSO sonucu yok.
+**Durum:** 300 tasarımlık CST veri kümesi tamamlandı. Vekil model ve PSO sonucu henüz yok.
 
 ### 1. Birim hücre
 Bakır yüzeyde, kollarının ucunda birer başlık bulunan haç biçiminde bir boşluk vardır.
@@ -377,7 +388,7 @@ Bakır yüzeyde, kollarının ucunda birer başlık bulunan haç biçiminde bir 
 &nbsp;&nbsp;
 <img src="elektrik/cst_modelleri/kudus_haci_3b.png" alt="Kudüs haçı birim hücrenin CST'de üç boyutlu görünümü" height="260">
 <br>
-<em>Kudüs haçı birim hücre: ön çalışma modeli, henüz X bandına uyarlanmadı (CST)</em>
+<em>Kudüs haçı birim hücre: ön çalışma modeli (CST). X bandı modeli aynı şeklin küçük ve tek katmanlı hâlidir.</em>
 </div>
 
 ### 2. Ön çalışma
@@ -389,19 +400,48 @@ Bakır yüzeyde, kollarının ucunda birer başlık bulunan haç biçiminde bir 
 | Yarık | Alt tabakanın iki yüzünde |
 | −3 dB geçirme bandı (CST) | 3,17–3,91 GHz |
 
-Bu model X bandının (8–12 GHz) altında çalışır. Sıradaki iş, hücreyi X bandına uyarlamaktır.
+Bu model X bandının (8–12 GHz) altında çalışıyordu. Hücre daha sonra küçültülerek ve tek katmana indirilerek X bandına uyarlandı.
 
-### 3. İş adımları
+### 3. X bandı veri kümesi
+
+Alt tabaka, iletken ve simülasyon aralığı kare yarıkla aynıdır: tek katman, 1,6 mm FR-4, 2–18 GHz, dik geliş.
+
+| Veri kümesi | Sonuç |
+|---|---|
+| Tamamlanan örnek | 300 / 300 (240 eğitim, 60 test) |
+| Enerji kontrolüne takılan örnek | Yok (4–18 GHz) |
+| Tepe frekansı aralığı | 7,07–13,62 GHz |
+| Tepe noktasındaki S21 | −1,16 ile −0,37 dB arası |
+
+<div align="center">
+<img src="gorseller/matlab/hac_s21_300_tasarim.png" alt="300 Kudüs haçı tasarımının 2–18 GHz arasındaki S21 eğrileri" width="650">
+<br>
+<em>300 Kudüs haçı tasarımının S21 eğrileri. Kesikli çizgiler 8 ve 12 GHz'i gösterir (CST verisi, MATLAB grafiği).</em>
+</div>
+
+Hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını birlikte sağlayan tasarım sayısı:
+
+| Hedef (GHz) | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|
+| Tasarım sayısı (300 içinde) | 43 | 48 | 54 | 38 | 4 |
+
+- **En geniş bant:** 8,58–10,03 GHz (yaklaşık 1,5 GHz). Boyutlar: p = 7,12, L = 6,90, Lc = 2,67, w = 1,37 mm.
+- **Kare yarıkla karşılaştırma:** Kudüs haçının bandı daha dar. Kare yarığın 250 örnekli veri kümesinde en geniş bant 2,78 GHz.
+- **Şu anki sınır:** 12 GHz'te şartları yalnızca 4 tasarım sağlıyor. En iyisinde S11 = −10,24 dB.
+
+Dosyalar: [örnek planı](veri/hac_plan.csv) · [özet tablo](veri/hac_ozet.csv) · [S11 ve S21 verisi](veri/hac_veri.mat)
+
+### 4. İş adımları
 
 | Adım | Durum |
 |---|---|
 | Ön çalışma modeli | Tamamlandı |
-| X bandı için parametrik model | Hazırlanıyor |
-| Veri kümesi (MATLAB–CST) | Bekliyor |
-| Vekil model eğitimi | Bekliyor |
+| X bandı için parametrik model | Tamamlandı |
+| Veri kümesi (MATLAB–CST) | Tamamlandı |
+| Vekil model eğitimi | Sırada |
 | PSO ve CST doğrulaması | Bekliyor |
 
-<!-- Kudüs haçı sonuçları geldikçe Kare Yarık bölümündeki başlıklarla aynı düzende buraya eklenecek -->
+<!-- Vekil model ve PSO sonuçları geldikçe Kare Yarık bölümündeki başlıklarla aynı düzende buraya eklenecek -->
 
 </details>
 
@@ -429,7 +469,7 @@ Bu model X bandının (8–12 GHz) altında çalışır. Sıradaki iş, hücreyi
 ├── endustri/      ornekleme, optimizasyon, yonetim
 ├── veri/          ortak veri, tek kopya
 ├── rapor/         bitirme raporu
-└── gorseller/     README görselleri
+└── gorseller/     README görselleri; matlab/ altında rapor grafikleri
 ```
 
 - Commit etiketleri: `[EE]`, `[CENG]`, `[IE]`
