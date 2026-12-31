@@ -48,17 +48,28 @@ Amacımız, X bandında (8–12 GHz) istenen frekansı en az kayıpla geçiren v
 
 ## Son Durum
 
-PSO'nun 8, 9, 10, 11 ve 12 GHz için önerdiği 5 tasarım CST'de çözüldü. **5'i de hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını sağladı.**
+Her iki hücre için de veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı. **PSO'nun önerdiği 11 tasarımın 11'i de hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını sağladı.**
+
+| Birim hücre | CST veri kümesi | Doğrulanan tasarım | En geniş bant |
+|---|---|---|---|
+| Kare yarık | 250 örnek | 5 / 5 | 8,24–11,34 GHz (3,1 GHz) |
+| Kudüs haçı | 300 örnek | 6 / 6 | 8,19–9,69 GHz (1,5 GHz) |
 
 <div align="center">
 <img src="elektrik/dogrulama/pso_cst_grafik.png" alt="Beş PSO tasarımında YSA tahmini ile CST sonucunun karşılaştırması" width="900">
 <br>
-<em>PSO tasarımları: YSA tahmini ve CST sonucu</em>
+<em>Kare yarık: PSO tasarımlarında YSA tahmini ve CST sonucu</em>
 </div>
 
-Doğrulama simülasyonla yapıldı, üretim ve ölçüm henüz yok. Sayısal sonuçlar aşağıdaki **Kare Yarık** bölümünde.
+<br>
 
-İkinci hücre türü olan **Kudüs haçı** için 300 tasarımlık CST veri kümesi de tamamlandı. Sıradaki iş, bu veriyle vekil modeli eğitmek.
+<div align="center">
+<img src="elektrik/dogrulama/hac_pso_cst.png" alt="Altı Kudüs haçı PSO tasarımının CST sonuçları" width="900">
+<br>
+<em>Kudüs haçı: PSO tasarımlarının CST sonuçları</em>
+</div>
+
+Doğrulama simülasyonla yapıldı, üretim ve ölçüm henüz yok. Sayısal sonuçlar aşağıdaki **Kare Yarık** ve **Kudüs Haçı** bölümlerinde.
 
 ## Ekip
 
@@ -159,7 +170,7 @@ Birim hücreler CST Studio Suite'te parametrik olarak modellenir. Yani boyutlar 
 | Birim hücre | Durum |
 |---|---|
 | Kare yarık | Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı |
-| Kudüs haçı | Veri kümesi tamamlandı, vekil model sırada |
+| Kudüs haçı | Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı |
 
 Boyutlar, görseller ve sonuçlar aşağıdaki **Kare Yarık** ve **Kudüs Haçı** bölümlerindedir.
 
@@ -171,7 +182,7 @@ Boyutlar, görseller ve sonuçlar aşağıdaki **Kare Yarık** ve **Kudüs Haç�
 | Sonra | 7 GHz altı ve 13 GHz üstü | S21 < −10 dB, sinyal geçmesin |
 
 ### 4. Doğrulama, üretim ve ölçüm
-Optimizasyonun önerdiği 5 tasarım CST'de yeniden çözüldü ve 5'i de hedefi sağladı. Sonuç dosyaları [`elektrik/dogrulama/`](elektrik/dogrulama/) klasöründedir.
+Optimizasyonun önerdiği 11 tasarım (5 kare yarık, 6 Kudüs haçı) CST'de yeniden çözüldü ve hepsi hedefi sağladı. Sonuç dosyaları [`elektrik/dogrulama/`](elektrik/dogrulama/) klasöründedir.
 
 Sonraki adımda seçilen tasarım düşük kayıplı bir alt tabaka üzerinde üretilir ve yankısız odada serbest uzay yöntemiyle ölçülür. Son olarak ölçüm, simülasyon ve model tahmini karşılaştırılır.
 
@@ -208,7 +219,7 @@ Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerde
 </div>
 
 ### 2. Vekil model
-**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** Kare yarık için üç model eğitildi ve karşılaştırıldı, Kudüs haçı sırada
+**Sorumlu:** Zuhal Güler (lider), Fatma Çelik · **Durum:** İki hücre için de üç model eğitildi ve karşılaştırıldı
 
 - **Girdi:** Birim hücrenin boyutları. İleride malzeme özellikleri de eklenecek.
 - **Çıktı:** Frekansa göre S11 ve S21 eğrileri.
@@ -221,7 +232,7 @@ Bir örnek hata verirse döngü durmaz. Koşu yarıda kesilirse kaldığı yerde
 | R² | Model verideki değişimi ne kadar açıklıyor? 1'e yakın olması istenir. |
 | Tahmin süresi | Model ne kadar hızlı cevap veriyor? |
 
-Karşılaştırma sonuçları **Kare Yarık** bölümündedir.
+Karşılaştırma sonuçları **Kare Yarık** ve **Kudüs Haçı** bölümlerindedir. İki hücrede de en düşük hatayı YSA verdi.
 
 ### 3. Tasarım arayüzü
 **Sorumlu:** Zuhal Güler · **Durum:** Planlandı
@@ -368,10 +379,10 @@ Bant yalnızca 8–12 GHz içinde değerlendirildi. Dosyalar: [sonuç tablosu](e
 </details>
 
 <details>
-<summary><b>✚ Kudüs Haçı: Model ve Veri</b></summary>
+<summary><b>✚ Kudüs Haçı: Model, Veri ve Sonuçlar</b></summary>
 <br>
 
-**Durum:** 300 tasarımlık CST veri kümesi tamamlandı. Vekil model ve PSO sonucu henüz yok.
+**Durum:** Veri kümesi, vekil model, PSO ve CST doğrulaması tamamlandı.
 
 ### 1. Birim hücre
 Bakır yüzeyde, kollarının ucunda birer başlık bulunan haç biçiminde bir boşluk vardır.
@@ -425,23 +436,56 @@ Hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını birlikte sağlayan ta
 |---|---|---|---|---|---|
 | Tasarım sayısı (300 içinde) | 43 | 48 | 54 | 38 | 4 |
 
-- **En geniş bant:** 8,58–10,03 GHz (yaklaşık 1,5 GHz). Boyutlar: p = 7,12, L = 6,90, Lc = 2,67, w = 1,37 mm.
-- **Kare yarıkla karşılaştırma:** Kudüs haçının bandı daha dar. Kare yarığın 250 örnekli veri kümesinde en geniş bant 2,78 GHz.
-- **Şu anki sınır:** 12 GHz'te şartları yalnızca 4 tasarım sağlıyor. En iyisinde S11 = −10,24 dB.
+- **Veri kümesindeki en geniş bant:** 8,58–10,03 GHz (yaklaşık 1,5 GHz). Boyutlar: p = 7,12, L = 6,90, Lc = 2,67, w = 1,37 mm.
+- **Zor bölge:** 12 GHz'te şartları yalnızca 4 tasarım sağlıyor. En iyisinde S11 = −10,24 dB.
 
 Dosyalar: [örnek planı](veri/hac_plan.csv) · [özet tablo](veri/hac_ozet.csv) · [S11 ve S21 verisi](veri/hac_veri.mat)
 
-### 4. İş adımları
+### 4. Vekil model sonuçları
 
-| Adım | Durum |
-|---|---|
-| Ön çalışma modeli | Tamamlandı |
-| X bandı için parametrik model | Tamamlandı |
-| Veri kümesi (MATLAB–CST) | Tamamlandı |
-| Vekil model eğitimi | Sırada |
-| PSO ve CST doğrulaması | Bekliyor |
+Kare yarığın modeli bu hücrede kullanılamaz, bu yüzden modeller Kudüs haçı verisiyle yeniden eğitildi. Modele `p` yerine `p − L` verildi. Eğitimde kullanılmayan 60 test tasarımında, 8–12 GHz aralığındaki ortalama hata (MAE):
 
-<!-- Vekil model ve PSO sonuçları geldikçe Kare Yarık bölümündeki başlıklarla aynı düzende buraya eklenecek -->
+| Model | S11 (dB) | S21 (dB) |
+|---|---|---|
+| **YSA (5 ağın ortalaması)** | **0,093** | **0,069** |
+| YSA (tek ağ) | 0,112 | 0,083 |
+| GPR | 0,184 | 0,150 |
+| Rastgele orman | 1,364 | 0,871 |
+
+En düşük hatayı 5 YSA'nın ortalaması verdi, PSO'da bu model kullanıldı.
+
+### 5. PSO tasarımlarının CST doğrulaması
+
+12 GHz zor bir hedef olduğu için orada iki aday denendi.
+
+| Hedef (GHz) | p / L / Lc / w (mm) | YSA S11 (dB) | CST S11 (dB) | YSA S21 (dB) | CST S21 (dB) | Şartları sağlayan bant (GHz) |
+|---|---|---|---|---|---|---|
+| 8 | 7,59 / 7,39 / 3,37 / 1,40 | −16,99 | −16,19 | −0,23 | −0,37 | 8,00–8,76 |
+| 9 | 6,30 / 6,10 / 3,17 / 1,12 | −14,76 | −14,52 | −0,38 | −0,43 | 8,19–9,69 |
+| 10 | 6,34 / 6,10 / 2,71 / 1,22 | −12,96 | −13,01 | −0,50 | −0,49 | 9,25–10,72 |
+| 11 | 6,31 / 6,11 / 2,37 / 1,40 | −11,69 | −11,67 | −0,55 | −0,56 | 10,12–11,55 |
+| 12 (aday 1) | 6,31 / 6,11 / 1,83 / 1,40 | −10,40 | −10,32 | −0,67 | −0,69 | 11,25–12,00 |
+| 12 (aday 2) | 5,91 / 5,54 / 2,41 / 1,23 | −10,36 | −10,35 | −0,68 | −0,68 | 11,37–12,00 |
+
+- **Tahmin başarısı:** Hedef frekansta YSA ile CST arasındaki S11 farkı ortalama 0,20, en fazla 0,80 dB. En büyük fark 8 GHz tasarımında.
+- **En geniş bant:** 9 GHz tasarımında, 1,5 GHz.
+- **En az pay:** 12 GHz tasarımlarında. S11 yaklaşık −10,3 dB ile sınıra çok yakın.
+
+Bant yalnızca 8–12 GHz içinde değerlendirildi. Üretim ve ölçüm henüz yok. Dosyalar: [sonuç tablosu](elektrik/dogrulama/hac_pso_cst_sonuc.csv) · [S11 ve S21 eğrileri](elektrik/dogrulama/hac_pso_cst_egriler.csv)
+
+### 6. Kare yarıkla karşılaştırma
+
+CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının 1. adayı):
+
+| Hedef (GHz) | Kare yarık S11 (dB) | Kudüs haçı S11 (dB) | Kare yarık bant (GHz) | Kudüs haçı bant (GHz) |
+|---|---|---|---|---|
+| 8 | −16,95 | −16,19 | 1,5 | 0,8 |
+| 9 | −14,88 | −14,52 | 2,7 | 1,5 |
+| 10 | −13,46 | −13,01 | 3,1 | 1,5 |
+| 11 | −11,93 | −11,67 | 3,0 | 1,4 |
+| 12 | −10,48 | −10,32 | 2,4 | 0,8 |
+
+İki hücre de şartları sağlıyor. Kare yarık beş hedefin hepsinde daha düşük yansıma ve daha geniş bant veriyor.
 
 </details>
 
