@@ -106,16 +106,37 @@ Başlıklara tıklayarak ayrıntıları açabilirsiniz.
 <summary><b>📖 Hangi sorunu çözüyoruz?</b></summary>
 <br>
 
-**Sorun:** CST Studio Suite gibi programlar bir FSS'nin davranışını ayrıntılı olarak hesaplar, ama her yeni boyut için hesabı baştan yapar. Pilot çalışmamızda 250 örneğin çözümü yaklaşık 9,7 saat sürdü. Boyutları elle arayan bir tasarımcı her denemede yeni bir simülasyonu bekler ve sonuç büyük ölçüde onun deneyimine bağlı kalır.
+### Sorun: Her deneme yeni bir simülasyon
 
-**Çözümümüz:** Simülasyonları baştan, planlı bir şekilde yapıp sonuçlarından öğrenen bir model eğitmek. Optimizasyon binlerce adayı bu modelle değerlendirecek, simülasyon yalnızca en iyi adayları doğrulamak için kullanılacak.
+Bir FSS tasarlarken asıl iş, istenen frekansı geçiren boyutları bulmaktır. CST Studio Suite gibi programlar bir hücrenin davranışını ayrıntılı hesaplar, ama boyut her değiştiğinde hesabı baştan yapar. Bizim kare yarık çalışmamızda tek bir tasarımın çözümü ortalama 2 dakikadan uzun sürdü; 250 tasarım yaklaşık 9,7 saat aldı.
 
-**Farkımız:** Vekil modelle FSS tasarımı yeni bir fikir değil. Ancak benzer çalışmalar çoğunlukla tek bir hücre şekli ve sabit malzemeyle sınırlı. Biz şunları tek bir akışta birleştirmeyi hedefliyoruz:
+Bu süre tek bir deneme için kısa görünür. Ama iyi bir tasarım ararken binlerce aday denemek gerekir. Elle arayan bir tasarımcı ise sonuca büyük ölçüde deneyimiyle ulaşır.
 
-- En az iki farklı birim hücre
-- Boyutların yanında malzemenin dielektrik sabitinin ve kalınlığının da değişken olması
-- S11 ve S21'in tek bir frekansta değil, tüm bant boyunca tahmin edilmesi
-- Sonucun prototip ölçümüyle doğrulanması
+### Çözümümüz: Önce öğren, sonra ara
+
+Simülasyonları rastgele denemelerle değil, baştan planlı bir şekilde yapıyoruz. Sonuçlardan öğrenen vekil model, yeni bir tasarımın S11 ve S21 eğrisini simülasyon yapmadan tahmin ediyor. Optimizasyon binlerce adayı bu modelle deniyor, CST'yi yalnızca en iyi adayları doğrulamak için kullanıyoruz.
+
+Kare yarıkta beş hedef frekans için birer PSO koşusu karşılaştırması:
+
+| | PSO doğrudan CST ile yapılsaydı | Bizim yöntemimiz |
+|---|---|---|
+| Gereken simülasyon | 9.150 | 255 (250 veri + 5 doğrulama) |
+| Yaklaşık süre | 355 saat | 10 saat |
+
+Yani simülasyon sayısı **yaklaşık %97 azalıyor**. Süreler, 250 tasarımın ölçülen hızıyla hesaplandı. Veri bir kez hazırlandıktan sonra yeni bir hedef frekans için yeni eğitim verisi de gerekmiyor.
+
+### Farkımız: Hepsi tek bir akışta
+
+Vekil modelle FSS tasarımı yeni bir fikir değil. Ancak benzer çalışmalar çoğunlukla tek bir hücre şekli ve sabit malzemeyle sınırlı. Biz şunları tek bir akışta birleştirmeyi hedefliyoruz:
+
+| Hedef | Durum |
+|---|---|
+| En az iki farklı birim hücre | ✅ Kare yarık ve Kudüs haçı |
+| S11 ve S21'in tek frekansta değil, bant boyunca tahmin edilmesi | ✅ Tamamlandı |
+| Önerilen tasarımların CST ile doğrulanması | ✅ 11 tasarımın 11'i geçti |
+| Kullanıcının hedef frekansı girip tasarımı aldığı arayüz | 🔜 Planlandı |
+| Malzemenin dielektrik sabitinin ve kalınlığının da değişken olması | 🔜 Planlandı |
+| Sonucun prototip ölçümüyle doğrulanması | 🔜 Planlandı |
 
 **Proje sonunda elde edilecekler:** birim hücre kütüphanesi, simülasyon veri kümesi, eğitilmiş modeller, tasarım arayüzü, ölçülmüş bir prototip, kaynak kodlar ve kullanıcı kılavuzu.
 
@@ -376,6 +397,22 @@ En düşük hatayı YSA verdi.
 
 Bant yalnızca 8–12 GHz içinde değerlendirildi. Dosyalar: [sonuç tablosu](elektrik/dogrulama/pso_cst_sonuc.csv) · [S11 ve S21 eğrileri](elektrik/dogrulama/pso_cst_egriler.csv)
 
+### 5. Bakır şerit genişliği incelemesi
+
+Komşu yarıklar arasındaki bakır şeridin genişliği `p − a` kadardır. PSO tasarımlarında bu değer 0,2 mm, yani izin verilen en küçük değer çıktı. Şerit genişletilirse tasarımların hâlâ çalışıp çalışmadığını görmek için 24 tasarım daha CST'de çözüldü.
+
+- **Sonuç:** 24 tasarımın 24'ü de hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını sağladı.
+- **Bedeli:** Şerit genişledikçe bant daralıyor.
+
+| Hedef (GHz) | Bant, şerit 0,2 mm | Bant, şerit 0,6 mm |
+|---|---|---|
+| 10 | 3,10 GHz | 2,51 GHz |
+| 12 | 2,42 GHz | 1,76 GHz |
+
+- **Tahmin başarısı:** YSA ile CST arasındaki S11 farkı ortalama 0,08, en fazla 0,26 dB.
+
+Dosyalar: [tasarım listesi](endustri/optimizasyon/serit_adaylari.csv) · [MATLAB betiği](bilgisayar/otomasyon/adim20_serit_dogrula.m) · [sonuç tablosu](elektrik/dogrulama/serit_cst_sonuc.csv) · [S11 ve S21 eğrileri](elektrik/dogrulama/serit_cst_egriler.csv)
+
 </details>
 
 <details>
@@ -510,6 +547,36 @@ CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının seçilen 2. ad
 </details>
 
 <details>
+<summary><b>🎨 Kendi Tasarladığımız Hücreler</b></summary>
+<br>
+
+Ana çalışmadaki iki hücrenin yanında, FSS'nin davranışını öğrenmek için ikimiz de birer özgün hücre çizip CST'de çözdük. Bu hücrelerde LHS, vekil model ve PSO kullanılmadı.
+
+| | Diatom esinli hücre | Piksel desenli hücre |
+|---|---|---|
+| **Tasarlayan** | Fatma Çelik | Zuhal Güler |
+| **Fikir** | Diatom adı verilen alglerin kabuklarından esinlenen yarık tipi hücre | Küçük kare metal parçalardan oluşan simetrik desen |
+| **Ne öğrendik?** | Yarık tipi hücre X bandını geçirebiliyor; eğik gelişte açı büyüdükçe kayıp değişiyor | Metal desen rezonansta dalgayı yansıtıyor; X bandını geçirmek için yarık tipi hücre daha uygun |
+
+Bu hücreler ayrıca yayımlanmak üzere çalışıldığı için görselleri, boyutları ve sonuçları şimdilik burada paylaşılmıyor.
+
+</details>
+
+<details>
+<summary><b>📄 Raporlarımız</b></summary>
+<br>
+
+| Rapor | Kapsamı |
+|---|---|
+| Senior Design Project I | Üç mühendislik alanının ortak dönem sonu raporu |
+| Endüstri Mühendisliği | Deney tasarımı, model karşılaştırması ve PSO |
+| Elektrik-Elektronik Mühendisliği | Radomlar, FSS teorisi ve diatom esinli hücre |
+
+Raporların tam metni bu depoda paylaşılmıyor. İncelemek için ekiple iletişime geçebilirsiniz.
+
+</details>
+
+<details>
 <summary><b>🏭 Prototip Üretimi ve Ölçüm</b></summary>
 <br>
 
@@ -532,7 +599,7 @@ CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının seçilen 2. ad
 ├── bilgisayar/    otomasyon, vekil_model, arayuz
 ├── endustri/      ornekleme, optimizasyon, yonetim
 ├── veri/          ortak veri, tek kopya
-├── rapor/         bitirme raporu
+├── rapor/         rapor klasörü (tam metinler paylaşılmaz)
 └── gorseller/     README görselleri; matlab/ altında rapor grafikleri
 ```
 
