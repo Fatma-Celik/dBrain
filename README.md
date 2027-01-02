@@ -53,7 +53,7 @@ Her iki hücre için de veri kümesi, vekil model, PSO ve CST doğrulaması tama
 | Birim hücre | CST veri kümesi | Doğrulanan tasarım | En geniş bant |
 |---|---|---|---|
 | Kare yarık | 250 örnek | 5 / 5 | 8,24–11,34 GHz (3,1 GHz) |
-| Kudüs haçı | 300 örnek | 6 / 6 | 8,19–9,69 GHz (1,5 GHz) |
+| Kudüs haçı | 300 örnek (+120 ek örnek) | 6 / 6 | 8,19–9,69 GHz (1,5 GHz) |
 
 <div align="center">
 <img src="elektrik/dogrulama/pso_cst_grafik.png" alt="Beş PSO tasarımında YSA tahmini ile CST sonucunun karşılaştırması" width="900">
@@ -441,6 +441,25 @@ Hedef frekansta S11 < −10 dB ve S21 > −1 dB şartını birlikte sağlayan ta
 
 Dosyalar: [örnek planı](veri/hac_plan.csv) · [özet tablo](veri/hac_ozet.csv) · [S11 ve S21 verisi](veri/hac_veri.mat)
 
+**Ek veri kümesi (120 örnek)**
+
+Modelin zayıf kaldığı veya uygun tasarımın az olduğu bölgelere 120 yeni tasarım eklendi. Hepsi CST'de çözüldü ve enerji kontrolünden geçti.
+
+| Bölge | Ek örnek | Neden? |
+|---|---|---|
+| Dar köşe (`w` ve `p − L` 0,2–0,4 mm) | 45 | Modelin hatası en çok burada yüksekti |
+| 8 GHz çevresi | 35 | YSA ile CST arasındaki fark en çok burada çıktı |
+| 12 GHz çevresi | 40 | Şartları sağlayan yalnızca 4 tasarım vardı |
+
+- **Toplam:** 420 örnek (340 eğitim, ilk 60 test, 20 yeni test). Yeni test örnekleri `test_ek` adıyla ayrı tutulur.
+- **12 GHz:** Şartları sağlayan tasarım sayısı 4'ten 19'a çıktı.
+- **Tasarım kazancı az:** 12 GHz'te en iyi S11 −10,38 dB, PSO tasarımında −10,35 dB. Yani PSO, yeni örneklerin en iyisine çok yakın bir sonuç bulmuştu.
+- **Ön kontrol (GPR):** Aynı ayarlarla eğitilen GPR'de ilk 60 test tasarımının ortalama S11 hatası 0,18'den 0,14 dB'ye indi.
+
+**Aşağıdaki vekil model ve PSO sonuçları ilk 300 örnekle elde edildi.** YSA yeni veriyle henüz yeniden eğitilmedi, bu iş bahar döneminde yapılacak.
+
+Dosyalar: [ek örnek planı](veri/hac_ek_plan.csv) · [ek özet tablo](veri/hac_ek_ozet.csv) · [420 örneklik veri](veri/hac_veri_v2.mat)
+
 ### 4. Vekil model sonuçları
 
 Kare yarığın modeli bu hücrede kullanılamaz, bu yüzden modeller Kudüs haçı verisiyle yeniden eğitildi. Modele `p` yerine `p − L` verildi. Eğitimde kullanılmayan 60 test tasarımında, 8–12 GHz aralığındaki ortalama hata (MAE):
@@ -470,12 +489,13 @@ En düşük hatayı 5 YSA'nın ortalaması verdi, PSO'da bu model kullanıldı.
 - **Tahmin başarısı:** Hedef frekansta YSA ile CST arasındaki S11 farkı ortalama 0,20, en fazla 0,80 dB. En büyük fark 8 GHz tasarımında.
 - **En geniş bant:** 9 GHz tasarımında, 1,5 GHz.
 - **En az pay:** 12 GHz tasarımlarında. S11 yaklaşık −10,3 dB ile sınıra çok yakın.
+- **12 GHz seçimi:** Aday 2. Başarımı aday 1 ile neredeyse aynı, `p − L` ise 0,20 yerine 0,37 mm olduğu için üretimi daha kolay.
 
 Bant yalnızca 8–12 GHz içinde değerlendirildi. Üretim ve ölçüm henüz yok. Dosyalar: [sonuç tablosu](elektrik/dogrulama/hac_pso_cst_sonuc.csv) · [S11 ve S21 eğrileri](elektrik/dogrulama/hac_pso_cst_egriler.csv)
 
 ### 6. Kare yarıkla karşılaştırma
 
-CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının 1. adayı):
+CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının seçilen 2. adayı):
 
 | Hedef (GHz) | Kare yarık S11 (dB) | Kudüs haçı S11 (dB) | Kare yarık bant (GHz) | Kudüs haçı bant (GHz) |
 |---|---|---|---|---|
@@ -483,7 +503,7 @@ CST'de doğrulanan PSO tasarımları (12 GHz'te Kudüs haçının 1. adayı):
 | 9 | −14,88 | −14,52 | 2,7 | 1,5 |
 | 10 | −13,46 | −13,01 | 3,1 | 1,5 |
 | 11 | −11,93 | −11,67 | 3,0 | 1,4 |
-| 12 | −10,48 | −10,32 | 2,4 | 0,8 |
+| 12 | −10,48 | −10,35 | 2,4 | 0,6 |
 
 İki hücre de şartları sağlıyor. Kare yarık beş hedefin hepsinde daha düşük yansıma ve daha geniş bant veriyor.
 
